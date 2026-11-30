@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuyển văn bản sang Markdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: công cụ văn phòng, gọn, rõ, làm việc ngay
+   IDEA: bàn chuyển đổi: khay file bên trái, bản Markdown bên phải
+   PICTURE: chính khung làm việc (khay thả file + trình soạn Markdown)
+   COLOUR and TYPE: nền hồng nhạt, mực đen, xanh teal cho thao tác, đỏ claret cho lỗi; Libre Franklin
+   LAYOUT: tiêu đề ngắn, khung hai cột, xếp chồng dưới 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fffaf8,#261d19);--ink:light-dark(#1a1817,#f3ebe7);--mute:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#efc9bf,#3d302a);--teal:light-dark(#0d7680,#4fb7c0);--claret:light-dark(#990f3d,#ff7a9c);--soft:light-dark(#f7ebe7,#2f2420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{padding-bottom:12px}
+h1{font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0;color:var(--mute);max-width:70ch}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;padding-top:12px;max-width:1440px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--teal);border-radius:10px;background:var(--panel);cursor:pointer;min-height:150px;transition:background .15s}
+#drop.over{background:var(--soft)}
+#drop b{font-size:18px}#drop small{color:var(--mute);font-size:13px}
+#drop svg{width:44px;height:44px;color:var(--teal)}
+.side{display:flex;flex-direction:column;gap:14px}
+details.card{padding:4px 14px}
+summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:14px}
+.opt input{width:18px;height:18px;margin-top:2px;accent-color:var(--teal);flex:none}
+.grp{font-size:13px;color:var(--mute);margin:8px 0 0;font-weight:600}
+#list{list-style:none;margin:0;padding:6px}
+#list li{display:flex;gap:10px;align-items:center;padding:10px;border-radius:8px;cursor:pointer;min-height:44px}
+#list li.on{background:var(--soft);outline:1px solid var(--line)}
+#list li:focus-visible{outline:2px solid var(--teal)}
+.tag{flex:none;font-size:11px;font-weight:800;width:42px;text-align:center;padding:3px 0;border-radius:4px;color:#fff;background:#6b5f5a}
+.tag.docx{background:#2b579a}.tag.xlsx,.tag.xls,.tag.csv,.tag.ods{background:#217346}.tag.pdf{background:#b30b00}.tag.pptx{background:#c43e1c}
+.fn{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{flex:none;font-size:12px;color:var(--mute)}.st.err{color:var(--claret)}.st.ok{color:var(--teal)}
+.listhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 0;font-weight:600}
+.empty{padding:14px;color:var(--mute);font-size:14px;margin:0}
+.work{display:flex;flex-direction:column;min-height:620px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.bar .name{flex:1 1 200px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{background:var(--soft)}button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+button.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#src{flex:1;width:100%;border:0;resize:none;padding:16px 18px;background:transparent;color:var(--ink);font:14px/1.6 "JetBrains Mono",Consolas,"Courier New",monospace;outline:none;min-height:480px;tab-size:2}
+#prev{flex:1;padding:8px 24px 24px;overflow:auto;max-height:76vh;font-size:16px}
+#prev table{border-collapse:collapse;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+#prev th,#prev td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+#prev th{background:var(--soft)}#prev img{max-width:100%}
+#prev h1,#prev h2,#prev h3{line-height:1.2}#prev code{background:var(--soft);padding:1px 4px;border-radius:3px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.ph{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mute);padding:40px 20px;gap:8px}
+.ph b{color:var(--ink);font-size:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+.note{font-size:13px;color:var(--mute);margin:0;padding:0 2px}
+[hidden]{display:none!important}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.work{min-height:460px}#src{min-height:360px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Chuyển văn bản sang Markdown</h1>
+  <p class="lead">Word (.docx), Excel (.xlsx, .xls, .csv), PDF, PowerPoint (.pptx), HTML, TXT. File được xử lý ngay trong trình duyệt, không gửi lên máy chủ.</p>
+</header>
+<main class="band">
+  <div class="side">
+    <label id="drop" tabindex="0">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 5H12a4 4 0 0 0-4 4v30a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4V17z"/><path d="M28 5v12h12"/><path d="M17 33V25l4 5 4-5v8M31 25v8m-3-3 3 3 3-3"/></svg>
+      <b>Kéo thả file vào đây</b>
+      <small>hoặc bấm để chọn, được chọn nhiều file</small>
+      <input id="pick" type="file" multiple hidden accept=".docx,.xlsx,.xls,.xlsm,.ods,.csv,.pdf,.pptx,.html,.htm,.txt,.md">
+    </label>
+    <details class="card" open>
+      <summary>Tuỳ chọn chuyển đổi</summary>
+      <p class="grp">Word</p>
+      <label class="opt"><input type="checkbox" id="oImg"> Nhúng hình ảnh vào file (base64, làm file nặng hơn)</label>
+      <p class="grp">Excel</p>
+      <label class="opt"><input type="checkbox" id="oHead" checked> Dòng đầu tiên của mỗi trang tính là dòng tiêu đề bảng</label>
+      <p class="grp">PDF</p>
+      <label class="opt"><input type="checkbox" id="oRep" checked> Bỏ số trang, tiêu đề đầu/cuối trang lặp lại</label>
+      <label class="opt"><input type="checkbox" id="oCaps" checked> Coi dòng in hoa ngắn là đề mục</label>
+      <label class="opt"><input type="checkbox" id="oPage"> Đánh dấu vị trí ngắt trang</label>
+      <p class="grp">PowerPoint</p>
+      <label class="opt"><input type="checkbox" id="oNotes" checked> Lấy cả ghi chú của người trình bày</label>
+      <p class="note" style="padding:6px 0 10px">Đổi tuỳ chọn rồi bấm "Chuyển lại" để áp dụng cho file đang xem.</p>
+    </details>
+    <div class="card">
+      <div class="listhead"><span>Danh sách file</span><button id="clear" disabled>Xoá hết</button></div>
+      <ul id="list"></ul>
+      <p class="empty" id="noFiles">Chưa có file nào.</p>
+    </div>
+    <p class="note">File .doc, .ppt định dạng cũ: mở bằng Office và lưu lại thành .docx, .pptx trước khi chuyển. PDF dạng ảnh scan không có lớp chữ nên không trích được nội dung.</p>
+  </div>
+
+  <section class="card work">
+    <div class="bar">
+      <span class="name" id="curName">Chưa chọn file</span>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tSrc" aria-selected="true">Markdown</button>
+        <button role="tab" id="tPrev" aria-selected="false">Xem trước</button>
+      </div>
+      <button id="redo" disabled>Chuyển lại</button>
+      <button id="copy" disabled>Sao chép</button>
+      <button id="save" class="pri" disabled>Tải .md</button>
+      <button id="saveAll" disabled>Tải tất cả (.zip)</button>
+    </div>
+    <div class="ph" id="ph"><b>Bản Markdown sẽ hiện ở đây</b><span>Thả một hoặc nhiều file vào khay bên trái để bắt đầu.</span></div>
+    <textarea id="src" spellcheck="false" hidden aria-label="Nội dung Markdown"></textarea>
+    <div id="prev" hidden></div>
+    <div class="foot" id="foot" hidden><span id="sChars"></span><span id="sLines"></span><span id="sInfo"></span></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/dist/turndown.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const files = []; let cur = -1, view = 'src', dl = null;
+try { window.claude && window.claude.use('downloads').then(d => { dl = d; }).catch(() => {}); } catch (e) {}
+
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); };
+const ext = n => (n.split('.').pop() || '').toLowerCase();
+const opts = () => ({ img: $('oImg').checked, head: $('oHead').checked, rep: $('oRep').checked, caps: $('oCaps').checked, page: $('oPage').checked, notes: $('oNotes').checked });
+const tidy = s => s.normalize('NFC').replace(/ /g, ' ').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+const cell = s => String(s == null ? '' : s).normalize('NFC').replace(/\r?\n/g, '<br>').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+const isCaps = s => /\p{L}/u.test(s) && s === s.toLocaleUpperCase('vi') && s !== s.toLocaleLowerCase('vi');
+
+function mdTable(rows, header) {
+  rows = rows.map(r => r.map(cell));
+  while (rows.length && rows[rows.length - 1].every(c => !c)) rows.pop();
+  if (!rows.length) return '';
+  let w = 0; rows.forEach(r => { for (let i = r.length - 1; i >= 0; i--) if (r[i]) { w = Math.max(w, i + 1); break; } });
+  if (!w) return '';
+  rows = rows.map(r => { const a = r.slice(0, w); while (a.length < w) a.push(''); return a; });
+  let head = header ? rows.shift() : Array.from({ length: w }, (_, i) => XLSX.utils.encode_col(i));
+  head = head.map((h, i) => h || ' ');
+  const line = r => '| ' + r.join(' | ') + ' |';
+  return [line(head), '| ' + head.map(() => '---').join(' | ') + ' |', ...rows.map(line)].join('\n');
+}
+
+/* ---------- HTML / Word ---------- */
+function turndown() {
+  const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*', strongDelimiter: '**' });
+  td.escape = s => s.replace(/([*_`\\])/g, '\\$1');
+  td.addRule('table', { filter: 'table', replacement: (c, node) => {
+    const rows = [...node.rows].map(tr => [...tr.cells].flatMap(td => { const ps = td.querySelectorAll('p,li'); const t = ps.length ? [...ps].map(p => p.textContent.trim()).filter(Boolean).join('<br>') : td.textContent; const a = [t.replace(/\s*\n\s*/g, ' ')]; for (let i = 1; i < (td.colSpan || 1); i++) a.push(''); return a; }));
+    return '\n\n' + mdTable(rows, true) + '\n\n';
+  } });
+  td.addRule('li', { filter: 'li', replacement: (c, node, op) => {
+    c = c.replace(/^\n+/, '').replace(/\n+$/, '\n').replace(/\n/gm, '\n  ');
+    const par = node.parentNode; let pre = op.bulletListMarker + ' ';
+    if (par.nodeName === 'OL') { const s = par.getAttribute('start'), i = [...par.children].indexOf(node); pre = (s ? +s + i : i + 1) + '. '; }
+    return pre + c + (node.nextSibling && !/\n$/.test(c) ? '\n' : '');
+  } });
+  td.addRule('anchor', { filter: n => n.nodeName === 'A' && (!n.getAttribute('href') || n.getAttribute('href').startsWith('#')), replacement: c => c });
+  return td;
+}
+function htmlToMd(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,meta,link').forEach(e => e.remove());
+  return turndown().turndown(doc.body);
+}
+async function docxToMd(buf, o) {
+  const conv = o.img
+    ? mammoth.images.imgElement(im => im.read('base64').then(b => ({ src: 'data:' + im.contentType + ';base64,' + b })))
+    : mammoth.images.imgElement(() => Promise.resolve({ src: '', alt: 'Hình ảnh' }));
+  const r = await mammoth.convertToHtml({ arrayBuffer: buf }, { convertImage: conv, styleMap: ["p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh"] });
+  let html = r.value;
+  if (!o.img) html = html.replace(/<img[^>]*>/g, '<em>[Hình ảnh]</em>');
+  return { md: htmlToMd(html), info: r.messages.length ? r.messages.length + ' cảnh báo định dạng' : '' };
+}
+
+/* ---------- Excel ---------- */
+function xlsxToMd(buf, o) {
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const out = [];
+  wb.SheetNames.forEach(n => {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: false });
+    const t = mdTable(rows, o.head);
+    out.push('## ' + n + '\n\n' + (t || '*(Trang tính trống)*'));
+  });
+  return { md: out.join('\n\n'), info: wb.SheetNames.length + ' trang tính' };
+}
+
+/* ---------- PDF ---------- */
+async function pdfToMd(buf, o) {
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const pages = [], sizes = {}; let empty = 0;
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const pgo = await pdf.getPage(p), H = pgo.getViewport({ scale: 1 }).height, tc = await pgo.getTextContent();
+    const lines = [];
+    for (const it of tc.items) {
+      if (!('str' in it) || !it.str) continue;
+      const x = it.transform[4], y = it.transform[5], size = Math.abs(it.transform[3]) || it.height || 10;
+      let ln = lines.find(l => Math.abs(l.y - y) < Math.max(size, l.size) * 0.5);
+      if (!ln) { ln = { y, size, items: [] }; lines.push(ln); }
+      ln.items.push({ x, w: it.width, s: it.str, size });
+      if (it.str.trim()) ln.size = Math.max(ln.size, size);
+    }
+    const res = [];
+    lines.forEach(l => {
+      l.items.sort((a, b) => a.x - b.x);
+      let t = '', end = null;
+      l.items.forEach(it => {
+        if (end !== null && it.x - end > it.size * 0.18 && !/\s$/.test(t) && !/^\s/.test(it.s)) t += ' ';
+        t += it.s; end = it.x + it.w;
+      });
+      t = t.replace(/\s+/g, ' ').trim().normalize('NFC');
+      if (!t) return;
+      res.push({ H, y: l.y, size: Math.round(l.size * 2) / 2, text: t, x0: l.items[0].x, x1: end });
+      const k = Math.round(l.size * 2) / 2; sizes[k] = (sizes[k] || 0) + t.length;
+    });
+    res.sort((a, b) => b.y - a.y);
+    if (!res.length) empty++;
+    pages.push(res);
+  }
+  if (o.rep) {
+    const key = t => t.replace(/\d+/g, '#').toLowerCase();
+    pages.forEach((ls, i) => { pages[i] = ls.filter(l => !/^(trang\s*)?-?\s*\d{1,4}\s*-?(\s*\/\s*\d+)?$/i.test(l.text)); });
+    const cnt = {};
+    pages.forEach(ls => new Set([ls[0], ls[ls.length - 1]].filter(Boolean).map(l => key(l.text))).forEach(k => cnt[k] = (cnt[k] || 0) + 1));
+    const lim = Math.max(3, Math.ceil(pages.length * 0.5));
+    if (pdf.numPages >= 3) pages.forEach((ls, i) => { pages[i] = ls.filter((l, j) => !((j === 0 || j === ls.length - 1) && (l.y > l.H * 0.9 || l.y < l.H * 0.1) && cnt[key(l.text)] >= lim)); });
+  }
+  const body = +Object.entries(sizes).sort((a, b) => b[1] - a[1])[0]?.[0] || 12;
+  const hs = Object.keys(sizes).map(Number).filter(s => s >= body * 1.15).sort((a, b) => b - a);
+  const lvl = s => { const i = hs.indexOf(s); return i < 0 ? 0 : Math.min(i + 1, 3); };
+  const bullet = /^([•▪●○◦■□➢✓\-–+]|\d{1,2}[\.\)]|[a-zđ]\)|[IVXLC]{1,5}\.)\s/;
+  const out = [];
+  pages.forEach((ls, pi) => {
+    if (o.page && pi) out.push('<!-- Trang ' + (pi + 1) + ' -->');
+    const right = Math.max(...ls.map(l => l.x1), 0);
+    let para = null, prev = null;
+    const flush = () => { if (para) out.push(para); para = null; };
+    ls.forEach(l => {
+      let h = lvl(l.size);
+      if (!h && o.caps && isCaps(l.text) && l.text.length <= 90) h = 3;
+      if (h) {
+        if (prev && prev.h === h && para && prev.y - l.y < l.size * 1.8) { para += ' ' + l.text; }
+        else { flush(); para = '#'.repeat(h) + ' ' + l.text; }
+        prev = { ...l, h }; return;
+      }
+      let t = l.text.replace(/^[•▪●○◦■□➢✓]\s*/, '- ');
+      const gap = prev ? prev.y - l.y : 0;
+      const brk = !para || prev.h || gap > Math.max(prev.size, l.size) * 1.9 || gap < 0 || bullet.test(l.text) ||
+        (prev.x1 < right * 0.82 && /[\.:;!?]$/.test(prev.text));
+      if (brk) { flush(); para = t; } else para += ' ' + t;
+      prev = { ...l, h: 0 };
+    });
+    flush();
+  });
+  const info = pdf.numPages + ' trang' + (empty ? ', ' + empty + ' trang không có lớp chữ (có thể là bản scan)' : '');
+  return { md: out.join('\n\n'), info };
+}
+
+/* ---------- PowerPoint ---------- */
+const kids = (el, n) => el ? [...el.children].filter(c => c.localName === n) : [];
+const kid = (el, n) => kids(el, n)[0];
+const desc = (el, n) => el ? [...el.getElementsByTagName('*')].filter(c => c.localName === n) : [];
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+function relsOf(doc) { const m = {}; desc(doc, 'Relationship').forEach(r => m[r.getAttribute('Id')] = { t: r.getAttribute('Target'), type: r.getAttribute('Type') }); return m; }
+function resolve(base, t) { if (t.startsWith('/')) return t.slice(1); const p = base.split('/'); p.pop(); t.split('/').forEach(s => { if (s === '..') p.pop(); else if (s !== '.') p.push(s); }); return p.join('/'); }
+function runs(p) {
+  let s = '';
+  [...p.children].forEach(c => {
+    if (c.localName === 'br') s += ' ';
+    if (c.localName !== 'r' && c.localName !== 'fld') return;
+    const t = desc(c, 't').map(x => x.textContent).join(''); if (!t) return;
+    const pr = kid(c, 'rPr'); const b = pr && (pr.getAttribute('b') === '1' || pr.getAttribute('b') === 'true');
+    s += b && t.trim() ? t.replace(/^(\s*)(.*?)(\s*)$/, '$1**$2**$3') : t;
+  });
+  return s.replace(/\*\*\s*\*\*/g, '').replace(/\s+/g, ' ').trim();
+}
+function shapeMd(sp, out, st) {
+  const n = sp.localName;
+  if (n === 'grpSp') { [...sp.children].forEach(c => shapeMd(c, out, st)); return; }
+  if (n === 'graphicFrame') {
+    const tbl = desc(sp, 'tbl')[0]; if (!tbl) return;
+    const rows = kids(tbl, 'tr').map(tr => kids(tr, 'tc').map(tc => desc(tc, 'p').map(runs).filter(Boolean).join(' ')));
+    const t = mdTable(rows, true); if (t) out.push(t); return;
+  }
+  if (n === 'pic') { out.push('*[Hình ảnh]*'); return; }
+  if (n !== 'sp') return;
+  const ph = desc(kid(sp, 'nvSpPr'), 'ph')[0]; const type = ph ? (ph.getAttribute('type') || 'body') : '';
+  if (['sldNum', 'dt', 'ftr'].includes(type)) return;
+  const body = kid(sp, 'txBody'); if (!body) return;
+  const ps = kids(body, 'p');
+  if (type === 'title' || type === 'ctrTitle') {
+    const t = ps.map(runs).filter(Boolean).join(' ').replace(/\*\*/g, '');
+    if (t && !st.title) { st.title = t; return; }
+    if (t) out.push('### ' + t); return;
+  }
+  const lines = [];
+  ps.forEach(p => {
+    const t = runs(p); if (!t) return;
+    const pr = kid(p, 'pPr'); const lv = +(pr && pr.getAttribute('lvl') || 0);
+    const none = pr && kid(pr, 'buNone'), has = pr && (kid(pr, 'buChar') || kid(pr, 'buAutoNum'));
+    const isB = !none && (has || type === 'body' || type === 'obj' || (ph && !type));
+    lines.push(isB ? '  '.repeat(lv) + '- ' + t : t);
+  });
+  if (lines.length) out.push(lines.join('\n'));
+}
+async function pptxToMd(buf, o) {
+  const zip = await JSZip.loadAsync(buf);
+  const rd = p => zip.file(p) ? zip.file(p).async('string') : Promise.resolve('');
+  const pres = xml(await rd('ppt/presentation.xml')), prel = relsOf(xml(await rd('ppt/_rels/presentation.xml.rels')));
+  let paths = desc(pres, 'sldId').map(s => { const id = [...s.attributes].find(a => a.localName === 'id' && a.prefix); return id && prel[id.value] ? resolve('ppt/presentation.xml', prel[id.value].t) : null; }).filter(Boolean);
+  if (!paths.length) paths = Object.keys(zip.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
+  const out = [];
+  for (let i = 0; i < paths.length; i++) {
+    const doc = xml(await rd(paths[i])); const st = {}; const parts = [];
+    const tree = desc(doc, 'spTree')[0]; if (tree) [...tree.children].forEach(c => shapeMd(c, parts, st));
+    out.push('## Trang chiếu ' + (i + 1) + (st.title ? ': ' + st.title : ''));
+    out.push(...parts);
+    if (o.notes) {
+      const rp = paths[i].replace(/slides\/(slide\d+\.xml)$/, 'slides/_rels/$1.rels');
+      const nr = Object.values(relsOf(xml(await rd(rp)))).find(r => /notesSlide$/.test(r.type));
+      if (nr) {
+        const nd = xml(await rd(resolve(paths[i], nr.t)));
+        const sp = desc(nd, 'sp').find(s => { const ph = desc(s, 'ph')[0]; return ph && ph.getAttribute('type') === 'body'; });
+        const t = sp ? desc(sp, 'p').map(runs).filter(Boolean).join('\n> ') : '';
+        if (t) out.push('> Ghi chú: ' + t);
+      }
+    }
+  }
+  return { md: out.join('\n\n'), info: paths.length + ' trang chiếu' };
+}
+
+/* ---------- Điều phối ---------- */
+const need = { docx: 'mammoth', pdf: 'pdfjsLib', pptx: 'JSZip', xlsx: 'XLSX', html: 'TurndownService' };
+async function convert(f) {
+  const e = ext(f.file.name), o = opts();
+  f.status = 'Đang chuyển…'; f.err = false; renderList();
+  try {
+    const k = ['xls', 'xlsm', 'ods', 'csv'].includes(e) ? 'xlsx' : e === 'htm' ? 'html' : e;
+    if (need[k] && !window[need[k]]) throw new Error('Chưa tải được thư viện xử lý (cần kết nối mạng khi mở trang).');
+    const buf = await f.file.arrayBuffer(); let r;
+    if (k === 'docx') r = await docxToMd(buf, o);
+    else if (k === 'xlsx') r = xlsxToMd(buf, o);
+    else if (k === 'pdf') r = await pdfToMd(buf, o);
+    else if (k === 'pptx') r = await pptxToMd(buf, o);
+    else if (k === 'html') r = { md: htmlToMd(new TextDecoder().decode(buf)), info: '' };
+    else if (k === 'txt' || k === 'md') r = { md: new TextDecoder().decode(buf), info: '' };
+    else if (k === 'doc' || k === 'ppt') throw new Error('Định dạng .' + k + ' cũ: hãy lưu lại thành .' + k + 'x rồi chuyển.');
+    else throw new Error('Chưa hỗ trợ định dạng .' + e);
+    f.md = tidy(r.md); f.info = r.info; f.status = 'Xong'; f.done = true;
+  } catch (err) { f.md = ''; f.done = false; f.err = true; f.status = 'Lỗi'; f.info = err && err.message ? err.message : String(err); }
+  renderList(); if (files[cur] === f) show();
+}
+function add(list) {
+  const start = files.length;
+  [...list].forEach(file => files.push({ file, md: '', status: 'Chờ', info: '' }));
+  if (files.length === start) return;
+  if (cur < 0) cur = start;
+  renderList(); show();
+  (async () => { for (let i = start; i < files.length; i++) await convert(files[i]); })();
+}
+function renderList() {
+  const ul = $('list'); ul.textContent = '';
+  files.forEach((f, i) => {
+    const li = document.createElement('li'); li.tabIndex = 0; if (i === cur) li.className = 'on';
+    const tag = document.createElement('span'); const e = ext(f.file.name); tag.className = 'tag ' + e; tag.textContent = e.toUpperCase().slice(0, 4);
+    const fn = document.createElement('span'); fn.className = 'fn'; fn.textContent = f.file.name; fn.title = f.file.name;
+    const st = document.createElement('span'); st.className = 'st' + (f.err ? ' err' : f.done ? ' ok' : ''); st.textContent = f.status;
+    li.append(tag, fn, st);
+    const pick = () => { cur = i; renderList(); show(); };
+    li.onclick = pick; li.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
+    ul.append(li);
+  });
+  $('noFiles').hidden = files.length > 0; $('clear').disabled = !files.length;
+  $('saveAll').disabled = !files.some(f => f.done);
+}
+function show() {
+  const f = files[cur], has = f && f.done;
+  $('curName').textContent = f ? f.file.name : 'Chưa chọn file';
+  $('ph').hidden = has;
+  if (!has) { $('ph').querySelector('b').textContent = f ? (f.err ? 'Không chuyển được file này' : 'Đang chuyển…') : 'Bản Markdown sẽ hiện ở đây'; $('ph').querySelector('span').textContent = f ? (f.err ? f.info : '') : 'Thả một hoặc nhiều file vào khay bên trái để bắt đầu.'; }
+  $('src').hidden = !has || view !== 'src'; $('prev').hidden = !has || view !== 'prev'; $('foot').hidden = !has;
+  ['copy', 'save'].forEach(id => $(id).disabled = !has); $('redo').disabled = !f || f.status === 'Đang chuyển…';
+  if (!has) return;
+  if ($('src').value !== f.md) $('src').value = f.md;
+  if (view === 'prev') $('prev').innerHTML = DOMPurify.sanitize(marked.parse(f.md));
+  stats();
+}
+function stats() {
+  const f = files[cur]; if (!f) return;
+  $('sChars').textContent = f.md.length.toLocaleString('vi-VN') + ' ký tự';
+  $('sLines').textContent = f.md.split('\n').length.toLocaleString('vi-VN') + ' dòng';
+  $('sInfo').textContent = f.info || '';
+}
+const mdName = n => n.replace(/\.[^.]+$/, '') + '.md';
+async function saveFile(name, data) {
+  if (dl) {
+    try { await dl.save({ filename: name, data }); return; }
+    catch (e) { if (e && e.code === 'declined') return; toast('Không lưu được file ở chế độ xem này. Hãy dùng nút Sao chép.'); return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'text/markdown' })); a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+$('pick').onchange = e => { add(e.target.files); e.target.value = ''; };
+const dz = $('drop');
+dz.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } };
+['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => add(e.dataTransfer.files));
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (!dz.contains(e.target)) add(e.dataTransfer.files); });
+$('src').oninput = () => { const f = files[cur]; if (f) { f.md = $('src').value; stats(); } };
+const tab = v => { view = v; $('tSrc').setAttribute('aria-selected', v === 'src'); $('tPrev').setAttribute('aria-selected', v === 'prev'); show(); };
+$('tSrc').onclick = () => tab('src'); $('tPrev').onclick = () => tab('prev');
+$('redo').onclick = () => { const f = files[cur]; if (f) convert(f); };
+$('copy').onclick = async () => {
+  const f = files[cur]; if (!f) return;
+  try { await navigator.clipboard.writeText(f.md); toast('Đã sao chép nội dung Markdown.'); }
+  catch (e) { tab('src'); $('src').select(); try { document.execCommand('copy'); toast('Đã sao chép nội dung Markdown.'); } catch (x) { toast('Trình duyệt chặn sao chép, hãy bấm Ctrl+C.'); } }
+};
+$('save').onclick = () => { const f = files[cur]; if (f && f.done) saveFile(mdName(f.file.name), f.md); };
+$('saveAll').onclick = async () => {
+  const z = new JSZip(), used = {};
+  files.filter(f => f.done).forEach(f => { let n = mdName(f.file.name); if (used[n]) n = n.replace(/\.md$/, '-' + (++used[n]) + '.md'); else used[n] = 1; z.file(n, f.md); });
+  saveFile('van-ban-markdown.zip', await z.generateAsync({ type: 'blob' }));
+};
+$('clear').onclick = () => { files.length = 0; cur = -1; renderList(); show(); };
+renderList();
+}
+</script>
+</body>
+</html>
