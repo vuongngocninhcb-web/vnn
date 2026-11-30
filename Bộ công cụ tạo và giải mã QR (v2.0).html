@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width,initial-scale=1.0">
+
+<title>
+
+QR Studio Pro 2.0
+
+</title>
+
+
+<!-- ========================= -->
+
+<!-- JSZIP -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- PDF -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+
+<!-- jsQR -->
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+<!-- QR Generator -->
+
+<script src="https://unpkg.com/qr-code-styling@1.8.3/lib/qr-code-styling.js"></script>
+
+
+<style>
+
+*{
+
+margin:0;
+
+padding:0;
+
+box-sizing:border-box;
+
+}
+
+body{
+
+background:#eef3f8;
+
+font-family:
+
+"Segoe UI",
+
+Tahoma,
+
+sans-serif;
+
+color:#333;
+
+}
+
+
+.wrapper{
+
+max-width:1450px;
+
+margin:20px auto;
+
+padding:15px;
+
+}
+
+
+.header{
+
+background:#0056b3;
+
+color:#fff;
+
+padding:18px;
+
+border-radius:10px;
+
+text-align:center;
+
+font-size:28px;
+
+font-weight:bold;
+
+box-shadow:0 3px 8px rgba(0,0,0,.15);
+
+margin-bottom:20px;
+
+}
+
+
+.main{
+
+display:grid;
+
+grid-template-columns:
+
+420px
+
+1fr;
+
+gap:20px;
+
+}
+
+
+.panel{
+
+background:#fff;
+
+border-radius:10px;
+
+box-shadow:
+
+0 4px 10px rgba(0,0,0,.08);
+
+padding:20px;
+
+}
+
+
+.sectionTitle{
+
+font-size:20px;
+
+font-weight:bold;
+
+color:#0056b3;
+
+margin-bottom:15px;
+
+padding-bottom:8px;
+
+border-bottom:
+
+2px solid
+
+#e8edf4;
+
+}
+
+
+.card{
+
+border:
+
+1px solid
+
+#d9e2ec;
+
+border-radius:8px;
+
+padding:15px;
+
+margin-bottom:18px;
+
+background:#fcfdff;
+
+}
+
+
+label{
+
+display:block;
+
+margin-bottom:8px;
+
+font-weight:600;
+
+}
+
+
+input[type=text],
+
+select{
+
+width:100%;
+
+padding:10px;
+
+border:
+
+1px solid
+
+#bfc9d4;
+
+border-radius:6px;
+
+font-size:15px;
+
+margin-bottom:12px;
+
+}
+
+
+input[type=file]{
+
+margin-bottom:15px;
+
+}
+
+
+.btn{
+
+width:100%;
+
+padding:12px;
+
+border:none;
+
+border-radius:6px;
+
+cursor:pointer;
+
+font-size:15px;
+
+font-weight:bold;
+
+margin-top:8px;
+
+background:#007bff;
+
+color:white;
+
+transition:.2s;
+
+}
+
+
+.btn:hover{
+
+background:#0056b3;
+
+}
+
+
+.btnGreen{
+
+background:#28a745;
+
+}
+
+
+.btnGreen:hover{
+
+background:#1d7c33;
+
+}
+
+
+.btnOrange{
+
+background:#ff9800;
+
+}
+
+
+.btnOrange:hover{
+
+background:#d98000;
+
+}
+
+
+#video{
+
+width:100%;
+
+border-radius:8px;
+
+background:#111;
+
+transform:scaleX(-1);
+
+}
+
+
+.uploadZone{
+
+border:
+
+2px dashed
+
+#2b78ff;
+
+padding:30px;
+
+border-radius:8px;
+
+text-align:center;
+
+cursor:pointer;
+
+background:#f7fbff;
+
+transition:.2s;
+
+}
+
+
+.uploadZone:hover{
+
+background:#edf6ff;
+
+}
+
+
+.status{
+
+padding:12px;
+
+background:#edf8ef;
+
+border-left:
+
+5px solid
+
+#28a745;
+
+border-radius:6px;
+
+margin-top:15px;
+
+font-weight:bold;
+
+}
+
+
+.previewPanel{
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+min-height:620px;
+
+background:#fafafa;
+
+border:
+
+1px solid
+
+#e1e1e1;
+
+border-radius:10px;
+
+}
+
+
+#qrPreview{
+
+text-align:center;
+
+}
+
+
+.optionGrid{
+
+display:grid;
+
+grid-template-columns:
+
+1fr
+
+1fr;
+
+gap:12px;
+
+}
+
+
+table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:15px;
+
+}
+
+
+th{
+
+background:#f4f6fa;
+
+padding:10px;
+
+border:1px solid #ddd;
+
+}
+
+
+td{
+
+padding:10px;
+
+border:1px solid #ddd;
+
+}
+
+
+.badge{
+
+display:inline-block;
+
+padding:4px 8px;
+
+background:#dfefff;
+
+color:#0056b3;
+
+border-radius:5px;
+
+font-size:12px;
+
+font-weight:bold;
+
+}
+
+
+.link-out{
+
+text-decoration:none;
+
+color:#0056b3;
+
+word-break:break-all;
+
+}
+
+
+.link-out:hover{
+
+text-decoration:underline;
+
+}
+
+
+.footer{
+
+margin-top:20px;
+
+text-align:center;
+
+color:#777;
+
+font-size:13px;
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="wrapper">
+
+    <!--================================================-->
+    <!-- TIÊU ĐỀ -->
+    <!--================================================-->
+
+    <div class="header">
+
+        QR STUDIO PRO 2.0
+
+        <div style="font-size:14px;
+                    margin-top:6px;
+                    font-weight:normal">
+
+            Quét QR • Giải mã QR • Tạo QR chuyên nghiệp
+
+        </div>
+
+    </div>
+
+
+    <!--================================================-->
+    <!-- GIAO DIỆN CHÍNH -->
+    <!--================================================-->
+
+    <div class="main">
+
+
+        <!--============================================-->
+        <!-- PANEL TRÁI -->
+        <!--============================================-->
+
+        <div class="panel">
+
+
+            <!--========================================-->
+
+            <div class="sectionTitle">
+
+                Quét & Giải mã QR
+
+            </div>
+
+
+            <div class="card">
+
+                <video
+
+                    id="video"
+
+                    autoplay
+
+                    playsinline>
+
+                </video>
+
+
+                <button
+
+                    id="btnWebcam"
+
+                    class="btn">
+
+                    📷 Bật Webcam
+
+                </button>
+
+            </div>
+
+
+
+            <!--========================================-->
+
+            <div class="card">
+
+                <div
+
+                    class="uploadZone"
+
+                    id="uploadZone">
+
+                    <h3>
+
+                        📁 Kéo file vào đây
+
+                    </h3>
+
+                    <br>
+
+                    hoặc
+
+                    <br><br>
+
+                    <button
+
+                        class="btn"
+
+                        onclick="document.getElementById('fileInput').click()">
+
+                        Chọn File
+
+                    </button>
+
+                    <br><br>
+
+                    <small>
+
+                        PNG • JPG • JPEG
+
+                        <br>
+
+                        PDF
+
+                        <br>
+
+                        DOCX
+
+                    </small>
+
+                </div>
+
+
+                <input
+
+                    id="fileInput"
+
+                    type="file"
+
+                    accept=".png,.jpg,.jpeg,.pdf,.docx"
+
+                    hidden>
+
+            </div>
+
+
+
+            <!--========================================-->
+
+            <div
+
+                id="status"
+
+                class="status">
+
+                Trạng thái:
+
+                Sẵn sàng.
+
+            </div>
+
+
+        </div>
+
+
+        <!--============================================-->
+        <!-- PANEL PHẢI -->
+        <!--============================================-->
+
+        <div class="panel">
+
+
+            <div class="sectionTitle">
+
+                Tạo QR Code
+
+            </div>
+
+
+
+            <!--====================================-->
+
+            <div class="optionGrid">
+
+
+                <div>
+
+                    <label>
+
+                        Đường Link
+
+                    </label>
+
+                    <input
+
+                        id="qrText"
+
+                        type="text"
+
+                        placeholder="https://example.com">
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Logo
+
+                    </label>
+
+                    <input
+
+                        id="logoFile"
+
+                        type="file"
+
+                        accept=".png,.jpg,.jpeg">
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Kích thước
+
+                    </label>
+
+                    <select
+
+                        id="qrSize">
+
+                        <option value="300">
+
+                            300 px
+
+                        </option>
+
+                        <option
+
+                            value="500"
+
+                            selected>
+
+                            500 px
+
+                        </option>
+
+                        <option value="800">
+
+                            800 px
+
+                        </option>
+
+                        <option value="1200">
+
+                            1200 px
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Kiểu chấm QR
+
+                    </label>
+
+                    <select
+
+                        id="dotStyle">
+
+                        <option value="square">
+
+                            Square
+
+                        </option>
+
+                        <option value="rounded">
+
+                            Rounded
+
+                        </option>
+
+                        <option value="dots">
+
+                            Dots
+
+                        </option>
+
+                        <option value="extra-rounded">
+
+                            Extra Rounded
+
+                        </option>
+
+                        <option value="classy">
+
+                            Classy
+
+                        </option>
+
+                        <option value="classy-rounded">
+
+                            Classy Rounded
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Màu QR
+
+                    </label>
+
+                    <input
+
+                        type="color"
+
+                        id="qrColor"
+
+                        value="#000000">
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Màu mắt QR
+
+                    </label>
+
+                    <input
+
+                        type="color"
+
+                        id="eyeColor"
+
+                        value="#000000">
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Gradient
+
+                    </label>
+
+                    <select
+
+                        id="gradientType">
+
+                        <option value="none">
+
+                            Không
+
+                        </option>
+
+                        <option value="linear">
+
+                            Tuyến tính
+
+                        </option>
+
+                        <option value="radial">
+
+                            Hình tròn
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div>
+
+                    <label>
+
+                        Màu Gradient
+
+                    </label>
+
+                    <input
+
+                        type="color"
+
+                        id="gradientColor"
+
+                        value="#0056ff">
+
+                </div>
+
+
+            </div>
+
+
+            <br>
+
+
+            <button
+
+                class="btn"
+
+                id="btnCreate">
+
+                Tạo QR
+
+            </button>
+
+
+            <button
+
+                class="btn btnGreen"
+
+                id="btnDownload">
+
+                Tải PNG
+
+            </button>
+
+
+
+            <br><br>
+
+
+            <div
+
+                class="previewPanel">
+
+                <div
+
+                    id="qrPreview">
+
+                </div>
+
+            </div>
+
+
+
+            <br>
+
+
+            <div class="sectionTitle">
+
+                Kết quả giải mã
+
+            </div>
+
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th width="25%">
+
+                        Nguồn
+
+                    </th>
+
+                    <th>
+
+                        Nội dung
+
+                    </th>
+
+                </tr>
+
+                </thead>
+
+
+                <tbody
+
+                    id="resultTableBody">
+
+                    <tr>
+
+                        <td
+
+                            colspan="2"
+
+                            style="text-align:center">
+
+                            Chưa có dữ liệu.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+        </div>
+
+    </div>
+
+
+
+    <div class="footer">
+
+        QR Studio Pro 2.0
+
+        | VNN - BTGDVTU Cao Bằng
+
+    </div>
+
+</div>
+
+
+
+<canvas
+
+id="hiddenCanvas"
+
+style="display:none">
+
+</canvas>
+
+
+<script>
+
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js";
+
+const video=document.getElementById("video");
+
+const hiddenCanvas=document.getElementById("hiddenCanvas");
+
+const gCtx=hiddenCanvas.getContext("2d");
+
+const statusDiv=document.getElementById("status");
+
+const resultTableBody=document.getElementById("resultTableBody");
+
+const fileInput=document.getElementById("fileInput");
+
+const uploadZone=document.getElementById("uploadZone");
+
+let streamInstance=null;
+
+let scanningLoop=null;
+//======================================================
+// QR STUDIO PRO 2.0
+// MODULE 01
+// KHỞI TẠO
+//======================================================
+
+//===========================
+// BIẾN TOÀN CỤC
+//===========================
+
+let qrCode = null;
+
+let logoImage = "";
+
+let autoCreate = true;
+
+
+//===========================
+// KHỞI TẠO QR
+//===========================
+
+function initQRCode(){
+
+    qrCode = new QRCodeStyling({
+
+        width:500,
+
+        height:500,
+
+        type:"png",
+
+        data:"https://",
+
+        image:"",
+
+        margin:8,
+
+        qrOptions:{
+
+            errorCorrectionLevel:"H"
+
+        },
+
+        imageOptions:{
+
+            hideBackgroundDots:true,
+
+            imageSize:0.20,
+
+            margin:8,
+
+            crossOrigin:"anonymous"
+
+        },
+
+        dotsOptions:{
+
+            color:"#000000",
+
+            type:"rounded"
+
+        },
+
+        cornersSquareOptions:{
+
+            color:"#000000",
+
+            type:"extra-rounded"
+
+        },
+
+        cornersDotOptions:{
+
+            color:"#000000",
+
+            type:"dot"
+
+        },
+
+        backgroundOptions:{
+
+            color:"#FFFFFF"
+
+        }
+
+    });
+
+    qrCode.append(
+
+        document.getElementById("qrPreview")
+
+    );
+
+}
+
+
+//===========================
+// THÔNG BÁO
+//===========================
+
+function updateStatus(text,error=false){
+
+    statusDiv.innerHTML=
+
+        "Trạng thái: "+text;
+
+    statusDiv.style.background=
+
+        error
+
+        ? "#fdeaea"
+
+        : "#edf8ef";
+
+    statusDiv.style.borderLeftColor=
+
+        error
+
+        ? "#d63031"
+
+        : "#2ecc71";
+
+}
+
+
+//===========================
+// THÊM KẾT QUẢ
+//===========================
+
+function addResultRow(source,data){
+
+    if(
+
+        resultTableBody.querySelector("[colspan]")
+
+    ){
+
+        resultTableBody.innerHTML="";
+
+    }
+
+    let duplicated=false;
+
+    document
+
+    .querySelectorAll(".link-out")
+
+    .forEach(function(a){
+
+        if(a.href===data){
+
+            duplicated=true;
+
+        }
+
+    });
+
+    if(duplicated){
+
+        return;
+
+    }
+
+    const tr=document.createElement("tr");
+
+    tr.innerHTML=`
+
+    <td>
+
+        <span class="badge">
+
+            ${source}
+
+        </span>
+
+    </td>
+
+    <td>
+
+        <a
+
+        class="link-out"
+
+        href="${data}"
+
+        target="_blank">
+
+        ${data}
+
+        </a>
+
+    </td>
+
+    `;
+
+    resultTableBody.prepend(tr);
+
+}
+
+
+//===========================
+// TỰ ĐỘNG CẬP NHẬT QR
+//===========================
+
+function refreshQRCode(){
+
+    if(!autoCreate){
+
+        return;
+
+    }
+
+    createQRCode();
+
+}
+
+
+//===========================
+// ĐỌC FILE LOGO
+//===========================
+
+document
+
+.getElementById("logoFile")
+
+.addEventListener(
+
+"change",
+
+function(){
+
+    if(
+
+        this.files.length===0
+
+    ){
+
+        logoImage="";
+
+        refreshQRCode();
+
+        return;
+
+    }
+
+    const reader=
+
+        new FileReader();
+
+    reader.onload=function(e){
+
+        logoImage=e.target.result;
+
+        refreshQRCode();
+
+    }
+
+    reader.readAsDataURL(
+
+        document
+
+        .getElementById("logoFile")
+
+        .files[0]
+
+    );
+
+});
+
+
+//===========================
+// KHỞI ĐỘNG
+//===========================
+
+window.onload=function(){
+
+    initQRCode();
+
+    updateStatus(
+
+        "Sẵn sàng."
+
+    );
+
+};
+//======================================================
+// MODULE 02
+// QR SCANNER ENGINE
+//======================================================
+
+
+//======================================================
+// BẬT / TẮT WEBCAM
+//======================================================
+
+document
+
+.getElementById("btnWebcam")
+
+.addEventListener(
+
+"click",
+
+toggleWebcam
+
+);
+
+
+async function toggleWebcam(){
+
+    if(streamInstance){
+
+        stopWebcam();
+
+        return;
+
+    }
+
+    updateStatus(
+
+        "Đang mở webcam..."
+
+    );
+
+    try{
+
+        streamInstance=
+
+        await navigator
+
+        .mediaDevices
+
+        .getUserMedia({
+
+            video:{
+
+                facingMode:"environment",
+
+                width:{ideal:1280},
+
+                height:{ideal:720}
+
+            }
+
+        });
+
+        video.srcObject=
+
+            streamInstance;
+
+        document
+
+        .getElementById(
+
+        "btnWebcam"
+
+        )
+
+        .innerHTML=
+
+        "■ Tắt Webcam";
+
+        scanningLoop=
+
+        requestAnimationFrame(
+
+            scanWebcamFrame
+
+        );
+
+        updateStatus(
+
+            "Webcam đã sẵn sàng."
+
+        );
+
+    }
+
+    catch(e){
+
+        updateStatus(
+
+            "Không thể mở webcam.",
+
+            true
+
+        );
+
+    }
+
+}
+
+
+
+function stopWebcam(){
+
+    if(streamInstance){
+
+        streamInstance
+
+        .getTracks()
+
+        .forEach(track=>track.stop());
+
+    }
+
+    streamInstance=null;
+
+    cancelAnimationFrame(
+
+        scanningLoop
+
+    );
+
+    video.srcObject=null;
+
+    document
+
+    .getElementById(
+
+        "btnWebcam"
+
+    )
+
+    .innerHTML=
+
+    "📷 Bật Webcam";
+
+    updateStatus(
+
+        "Đã tắt webcam."
+
+    );
+
+}
+
+
+
+//======================================================
+// QUÉT WEBCAM
+//======================================================
+
+function scanWebcamFrame(){
+
+    if(
+
+        video.readyState===
+
+        video.HAVE_ENOUGH_DATA
+
+    ){
+
+        hiddenCanvas.width=
+
+            video.videoWidth;
+
+        hiddenCanvas.height=
+
+            video.videoHeight;
+
+        gCtx.drawImage(
+
+            video,
+
+            0,
+
+            0,
+
+            hiddenCanvas.width,
+
+            hiddenCanvas.height
+
+        );
+
+        const img=
+
+        gCtx.getImageData(
+
+            0,
+
+            0,
+
+            hiddenCanvas.width,
+
+            hiddenCanvas.height
+
+        );
+
+        const code=
+
+        jsQR(
+
+            img.data,
+
+            img.width,
+
+            img.height
+
+        );
+
+        if(code){
+
+            addResultRow(
+
+                "Webcam",
+
+                code.data
+
+            );
+
+            updateStatus(
+
+                "Đã phát hiện QR."
+
+            );
+
+        }
+
+    }
+
+    if(streamInstance){
+
+        scanningLoop=
+
+        requestAnimationFrame(
+
+            scanWebcamFrame
+
+        );
+
+    }
+
+}
+
+
+
+//======================================================
+// KÉO THẢ FILE
+//======================================================
+
+uploadZone
+
+.addEventListener(
+
+"dragover",
+
+function(e){
+
+    e.preventDefault();
+
+    uploadZone.style.background=
+
+    "#eef8ff";
+
+});
+
+
+
+uploadZone
+
+.addEventListener(
+
+"dragleave",
+
+function(){
+
+    uploadZone.style.background=
+
+    "#f7fbff";
+
+});
+
+
+
+uploadZone
+
+.addEventListener(
+
+"drop",
+
+function(e){
+
+    e.preventDefault();
+
+    uploadZone.style.background=
+
+    "#f7fbff";
+
+    if(
+
+        e.dataTransfer.files.length
+
+    ){
+
+        handleFile(
+
+            e.dataTransfer.files[0]
+
+        );
+
+    }
+
+});
+
+
+
+fileInput
+
+.addEventListener(
+
+"change",
+
+function(){
+
+    if(
+
+        this.files.length
+
+    ){
+
+        handleFile(
+
+            this.files[0]
+
+        );
+
+    }
+
+});
+
+
+
+//======================================================
+// ĐỌC FILE
+//======================================================
+
+function handleFile(file){
+
+    const ext=
+
+    file.name
+
+    .split(".")
+
+    .pop()
+
+    .toLowerCase();
+
+    updateStatus(
+
+        "Đang đọc "+file.name
+
+    );
+
+    const reader=
+
+    new FileReader();
+
+    switch(ext){
+
+        case "png":
+
+        case "jpg":
+
+        case "jpeg":
+
+        case "webp":
+
+            reader.onload=e=>
+
+                processImage(
+
+                    e.target.result
+
+                );
+
+            reader.readAsDataURL(
+
+                file
+
+            );
+
+            break;
+
+        case "pdf":
+
+            reader.onload=e=>
+
+                processPDF(
+
+                    e.target.result
+
+                );
+
+            reader.readAsArrayBuffer(
+
+                file
+
+            );
+
+            break;
+
+        case "docx":
+
+            reader.onload=e=>
+
+                processDocx(
+
+                    e.target.result
+
+                );
+
+            reader.readAsArrayBuffer(
+
+                file
+
+            );
+
+            break;
+
+        default:
+
+            updateStatus(
+
+                "Không hỗ trợ định dạng này.",
+
+                true
+
+            );
+
+    }
+
+}
+//======================================================
+// MODULE 03
+// QR DESIGNER ENGINE
+//======================================================
+
+
+//======================================================
+// CÁC THÀNH PHẦN GIAO DIỆN
+//======================================================
+
+const txtURL=document.getElementById("qrText");
+
+const txtSize=document.getElementById("qrSize");
+
+const txtDot=document.getElementById("dotStyle");
+
+const txtQRColor=document.getElementById("qrColor");
+
+const txtEyeColor=document.getElementById("eyeColor");
+
+const txtGradient=document.getElementById("gradientType");
+
+const txtGradientColor=document.getElementById("gradientColor");
+
+const btnCreate=document.getElementById("btnCreate");
+
+const btnDownload=document.getElementById("btnDownload");
+
+
+
+//======================================================
+// ĐĂNG KÝ SỰ KIỆN
+//======================================================
+
+txtURL.addEventListener("input",refreshQRCode);
+
+txtSize.addEventListener("change",refreshQRCode);
+
+txtDot.addEventListener("change",refreshQRCode);
+
+txtQRColor.addEventListener("input",refreshQRCode);
+
+txtEyeColor.addEventListener("input",refreshQRCode);
+
+txtGradient.addEventListener("change",refreshQRCode);
+
+txtGradientColor.addEventListener("input",refreshQRCode);
+
+btnCreate.addEventListener("click",createQRCode);
+
+btnDownload.addEventListener("click",downloadQR);
+
+
+
+//======================================================
+// TẠO QR
+//======================================================
+
+function createQRCode(){
+
+    let url=txtURL.value.trim();
+
+    if(url===""){
+
+        updateStatus(
+
+            "Hãy nhập đường link.",
+
+            true
+
+        );
+
+        return;
+
+    }
+
+    let dotConfig={
+
+        type:txtDot.value,
+
+        color:txtQRColor.value
+
+    };
+
+
+
+    if(txtGradient.value!=="none"){
+
+        dotConfig={
+
+            type:txtDot.value,
+
+            gradient:{
+
+                type:txtGradient.value,
+
+                rotation:0,
+
+                colorStops:[
+
+                    {
+
+                        offset:0,
+
+                        color:txtQRColor.value
+
+                    },
+
+                    {
+
+                        offset:1,
+
+                        color:txtGradientColor.value
+
+                    }
+
+                ]
+
+            }
+
+        };
+
+    }
+
+
+
+    qrCode.update({
+
+        width:parseInt(txtSize.value),
+
+        height:parseInt(txtSize.value),
+
+        data:url,
+
+        image:logoImage,
+
+
+
+        dotsOptions:dotConfig,
+
+
+
+        cornersSquareOptions:{
+
+            color:txtEyeColor.value,
+
+            type:"extra-rounded"
+
+        },
+
+
+
+        cornersDotOptions:{
+
+            color:txtEyeColor.value,
+
+            type:"dot"
+
+        },
+
+
+
+        imageOptions:{
+
+            hideBackgroundDots:true,
+
+            imageSize:0.20,
+
+            margin:8,
+
+            crossOrigin:"anonymous"
+
+        }
+
+    });
+
+
+
+    updateStatus(
+
+        "Đã tạo QR thành công."
+
+    );
+
+}
+
+
+
+//======================================================
+// TẢI PNG
+//======================================================
+
+function downloadQR(){
+
+    qrCode.download({
+
+        extension:"png",
+
+        name:"QRCode"
+
+    });
+
+}
